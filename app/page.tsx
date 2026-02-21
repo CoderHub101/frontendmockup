@@ -1,10 +1,11 @@
-'use client'
+"use client"
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import Navigation from '@/components/Navigation'
 import VocabularyCard from '@/components/VocabularyCard'
 import ChatAssistant from '@/components/ChatAssistant'
+import { useSearchParams } from 'next/navigation'
 
 export default function LookupPage() {
   const [searchQuery, setSearchQuery] = useState('')
@@ -12,18 +13,22 @@ export default function LookupPage() {
   const [searchResult, setSearchResult] = useState<any>(null)
   const [isSearching, setIsSearching] = useState(false)
   const [showChat, setShowChat] = useState(false)
+  const searchParams = useSearchParams()
+  const qParam = searchParams?.get('q') || ''
   
   const languages = ['Spanish', 'French', 'German', 'Italian', 'Portuguese', 'Japanese', 'Korean', 'Mandarin']
   
-  const handleSearch = async () => {
-    if (!searchQuery.trim()) return
-    
+  const handleSearch = async (query?: string) => {
+    const q = (query ?? searchQuery).trim()
+    if (!q) return
+
+    setSearchQuery(q)
     setIsSearching(true)
-    
+
     // Simulate API call
     setTimeout(() => {
       setSearchResult({
-        word: searchQuery,
+        word: q,
         language: selectedLanguage,
         partOfSpeech: 'verb',
         definitions: [
@@ -32,9 +37,9 @@ export default function LookupPage() {
           'To move or proceed in a particular direction'
         ],
         examples: [
-          'We plan to travel to Europe next summer for three weeks.',
-          'She travels frequently for work, visiting different cities each month.',
-          'Light travels faster than sound through different mediums.'
+          `We plan to ${q} to Europe next summer for three weeks.`,
+          `She ${q}s frequently for work, visiting different cities each month.`,
+          `Light ${q}s faster than sound through different mediums.`
         ],
         relatedWords: ['journey', 'voyage', 'trip', 'trek', 'wander', 'roam']
       })
@@ -46,6 +51,14 @@ export default function LookupPage() {
     alert('Card saved to your collection!')
   }
   
+  useEffect(() => {
+    // if the onboarding redirected with a query param, auto-run the search
+    if (qParam && !searchResult && !isSearching) {
+      handleSearch(qParam)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [qParam])
+
   return (
     <div className="min-h-screen">
       <Navigation />

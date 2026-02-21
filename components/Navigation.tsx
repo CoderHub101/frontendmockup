@@ -10,6 +10,7 @@ export default function Navigation() {
   const navItems = [
     { href: '/', label: 'Lookup' },
     { href: '/cards', label: 'Saved Cards' },
+    { href: '/onboarding', label: 'Onboarding' },
   ]
   
   return (
